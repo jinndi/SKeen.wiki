@@ -360,22 +360,86 @@
 
 ```jsonc
 {
-  "listen": "",
-  "listen_port": 0,
-  "bind_interface": "",
-  "routing_mark": 0,
-  "reuse_addr": false,
-  "netns": "",
-  "tcp_fast_open": false,
-  "tcp_multi_path": false,
-  "disable_tcp_keep_alive": false,
-  "tcp_keep_alive": "",
-  "tcp_keep_alive_interval": "",
-  "udp_fragment": false,
-  "udp_timeout": "",
-  "detour": ""
+  "listen": "",         // адрес слушателя, обычно указываеют `::` - локальный хост IPv4+IPV6
+  "listen_port": 0,     // порт на котором слушать 
+  "bind_interface": "", // сетевой интерфейс, к которому необходимо привязаться 
+  "routing_mark": 0,    // метка маршрутизации netfilter
+  "reuse_addr": false,  // повторное использование адреса слушателя
+  "netns": "",          // пространство имен сети, имя или путь
+  "tcp_fast_open": false,          // включить TCP Fast Open
+  "tcp_multi_path": false,         // включить многоканальный TCP
+  "disable_tcp_keep_alive": false, // отключить протокол TCP keep-alive
+  "tcp_keep_alive": "5m",          // начальный период поддержания соединения TCP, по умолчанию 5 мин.
+  "tcp_keep_alive_interval": "75s",// интервал поддержания соединения TCP, по умолчанию 75 сек.
+  "udp_fragment": false,           // включить фрагментацию UDP
+  "udp_timeout": "",               // время истечения срока действия UDP NAT
+  "detour": ""                     // перенаправлять соедининия на указанный тэг `inbound`
 }
 ```
 
+Из вышеперечсленных ключей вам потребуется как минимум использовать `listen` и `listen_port`, остальные только в специфических настройках.
 
+### redirect
 
+Первый тип `inbound` имеет название `redirect` который используется в `SKeen` в режимах `redirect` и `hybrid`
+
+Слушает TCP соединения на указанном порту
+
+Типичная его конфигурация cледующая:
+
+```jsonc
+{
+  "type": "redirect",
+  "tag": "redirect-in",
+  // Listen Fields
+  "listen": "::",
+  "listen_port": 53222,
+  "tcp_fast_open": true
+}
+```
+
+### tproxy
+
+Второй тип `inbound` — `tproxy`, используется в `SKeen` в режимах `tproxy` и `hybrid`.
+
+Он предназначен для прозрачного перехвата трафика и может принимать как TCP, так и UDP-соединения на указанном порту.
+
+Типичная конфигурация для режима `tproxy` в `SKeen` выглядит следующим образом:
+
+```jsonc
+{
+  "type": "tproxy",
+  "tag": "tproxy-in",
+  // Listen Fields
+  "listen": "::",
+  "listen_port": 53222,
+  "tcp_fast_open": true,
+  "udp_fragment": true,
+  "udp_timeout": "3m"
+}
+```
+
+Для режима `hybrid`, помимо добавления входящего подключения `redirect`, необходимо убрать параметр `tcp_fast_open`, а также добавить `"network": "udp"` в конфигурацию `tproxy`. В результате получаем следующую конфигурацию:
+
+```jsonc
+{
+  "type": "redirect",
+  "tag": "redirect-in",
+  // Listen Fields
+  "listen": "::",
+  "listen_port": 53222,
+  "tcp_fast_open": true
+},
+{
+  "type": "tproxy",
+  "tag": "tproxy-in",
+  "network": "udp",
+  // Listen Fields
+  "listen": "::",
+  "listen_port": 53222,
+  "udp_fragment": true,
+  "udp_timeout": "3m"
+}
+```
+
+При такой конфигурации TCP-соединения обрабатываются через `redirect`, а UDP — через `tproxy`. Такой способ настройки позволяет не освобождать порт `443`, используемый веб-интерфейсом роутера.
