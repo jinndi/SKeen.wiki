@@ -336,3 +336,46 @@
 - включайте `independent_cache` при использование FakeIP сервера
 - включайте `reverse_mapping` если sing-box не видит домен напрямую (FakeIP), но необходимо маршрутизировать трафик по этим доменам
 - использовать при необходимости в `client_subnet: ""` любой IP-адрес или подсеть из вашей страны при работе через прокси для корректного выбора CDN без раскрытия IP-адресов самих клиентов (немного снижает произовдительность)
+
+# inbounds
+
+Блок inbounds отвечает за настройку **входящих** подключений. Существует [большой список доступных типов](https://sing-box.sagernet.org/configuration/inbound/#fields), но нас будут интересовать только те, которые используются в `SKeen`.
+
+**Входящие** - это не те к которым якобы идет подключения из других сервисов а как раз наоборот, за счет них другие могут подключаться к нашему sing-box.
+
+Любой `inbound` состоит из следующей базовой структуры:
+
+```jsonc
+{
+  "inbounds": [
+    {
+      "type": "", // тип
+      "tag": ""   // тэг (метка)
+    }
+  ]
+}
+```
+
+Каждый из этих структур включает так называемые [поля прослушивания](https://sing-box.sagernet.org/configuration/shared/listen/):
+
+```jsonc
+{
+  "listen": "",
+  "listen_port": 0,
+  "bind_interface": "",
+  "routing_mark": 0,
+  "reuse_addr": false,
+  "netns": "",
+  "tcp_fast_open": false,
+  "tcp_multi_path": false,
+  "disable_tcp_keep_alive": false,
+  "tcp_keep_alive": "",
+  "tcp_keep_alive_interval": "",
+  "udp_fragment": false,
+  "udp_timeout": "",
+  "detour": ""
+}
+```
+
+
+
