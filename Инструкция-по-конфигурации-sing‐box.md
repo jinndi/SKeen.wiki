@@ -356,7 +356,9 @@
 }
 ```
 
-Каждая из этих структур включает так называемые [поля прослушивания](https://sing-box.sagernet.org/configuration/shared/listen/):
+### Поля прослушивания
+
+Каждая из структур `inbounds` включает так называемые [поля прослушивания](https://sing-box.sagernet.org/configuration/shared/listen/):
 
 ```jsonc
 {
@@ -510,7 +512,9 @@ skeen tun create 172.18.0.1 SKeenTUN
 
 По сути, отличие от `inbounds` заключается только в том, где именно они применяются.
 
-Практически все такие структуры, кроме служебных, включают так называемые [поля подключения](https://sing-box.sagernet.org/configuration/shared/dial/):
+### Поля подключения
+
+Практически все структуры `outbounds`, кроме служебных, включают так называемые [поля подключения](https://sing-box.sagernet.org/configuration/shared/dial/):
 
 ```jsonc
 {
