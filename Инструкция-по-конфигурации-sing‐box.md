@@ -290,6 +290,12 @@
         "server": "dns-proxy"     // DNS-запросы направляются на сервер с тегом `dns-proxy`
       },
       {
+        "action": "route",        // данное правило нужно перед fakeip (далее)
+        "protocol": "bittorent",  // чтобы работали торренты
+        "disable_cache": true,
+        "server": "dns-proxy"
+      },
+      {
         "action": "route",                   // это правило ищет совпадение по `rule_set` в категории ru доменов,
         "rule_set": ["geosite-category-ru"], // и отправляет их в `dns-direct`
         "server": "dns-direct"
