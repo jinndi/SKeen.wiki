@@ -518,7 +518,7 @@ skeen tun create 172.18.0.1 SKeenTUN
 
 ```jsonc
 {
-  "inbounds": [
+  "outbounds": [
     {
       "type": "", // тип
       "tag": ""   // тэг (метка)
